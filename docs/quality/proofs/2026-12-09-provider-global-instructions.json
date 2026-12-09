@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "manifest_fingerprint": "325edb797711e82de81c426ad28dabb715ec2529a7a0cf3cf45f78d973a91925",
+  "executions": [
+    {
+      "name": "lint",
+      "command": "bash scripts/lint-shell.sh",
+      "exit_code": 0,
+      "status": "passed",
+      "summary": "Execution on committed source in 0 seconds."
+    },
+    {
+      "name": "test",
+      "command": "bash tests/test-install-memory-cli.sh && bash tests/test-install-cleanup.sh && bash tests/run-python310.sh -m unittest discover -s tests -p 'test_*.py' && bash tests/run-python310.sh -m unittest discover -s .claude/skills/llm-wiki/tests -p 'test_*.py' && bash tests/run-python310.sh scripts/validate_planning_lifecycle.py --root . && bash tests/run-python310.sh tooling/migration/migrate_catalog.py --root . --report docs/compatibility/catalog-migration-v6.1.json && bash tests/run-python310.sh tooling/evals/router_pilot.py --root . --output docs/compatibility/router-pilot-figma-generate-library.json --check && bash tests/run-python310.sh tooling/build/compiler.py check --root . --output dist && bash tests/run-python310.sh tooling/testing/golden_distribution.py --dist-root dist --output docs/compatibility/golden/v6.1-p0-distribution.json --check && bash tests/run-python310.sh tooling/runtime/certify_install_lifecycle.py --root . --output docs/compatibility/install-lifecycle-v6.1.json --check && bash tests/test-behavioral.sh && bash tests/run-python310.sh tooling/runtime/certify_codex_plugin.py --bundle dist/codex --output docs/compatibility/codex-plugin-0.164.0.json --check && bash tests/run-python310.sh tooling/upstream/scan.py --root . --output docs/planning/upstream/aidd-v5.9.0.inventory.json --check && bash tests/test-removed-owned-artifacts.sh && bash tests/test-seo-geo-v3.sh",
+      "exit_code": 0,
+      "status": "passed",
+      "summary": "Execution on committed source in 172 seconds."
+    }
+  ],
+  "absents": [
+    "no configured typecheck command",
+    "no configured build command",
+    "no model-level behavioral comparison performed"
+  ],
+  "acceptance": [
+    "RED: baseline install all copied TaskCreate into the Codex profile.",
+    "GREEN: fresh install and two updates in an isolated HOME, six focused migration tests, eight existing structural behavior cases.",
+    "Upgrade from the unmodified parent installer: update codex preserved Claude and all other providers; update all twice preserved local notes and original backups for all four providers.",
+    "Migrated disposable copies of existing profiles: shared Portly, plan approval and merge gate survived; provider outputs matched byte for byte on repeat."
+  ],
+  "opinion": {
+    "rounds": [
+      {
+        "round": 1,
+        "new_confirmed_p0_p1": 1,
+        "fixed_confirmed_p0_p1": 1
+      },
+      {
+        "round": 2,
+        "new_confirmed_p0_p1": 0
+      },
+      {
+        "round": 3,
+        "new_confirmed_p0_p1": 0
+      }
+    ],
+    "lenses": {
+      "correctness_security": "Restored a legacy missing opening marker after a changed Claude title. Malformed managed boundaries fail before replace. Linked files stay user-owned.",
+      "readability": "Single renderer owns all four projections; documented marker ownership and the pre-migration backup.",
+      "performance": "Only small Markdown profiles are read. Unchanged projections bypass file replacement.",
+      "structural_maintainability": "Single shared template block and one installer entry point. End-to-end and targeted migration cases verify ownership and idempotence."
+    },
+    "findings": {
+      "remaining": 0,
+      "notes": [
+        "A divergent legacy block is preserved as a local override and reported. An explicit local Portly rule takes precedence when the shared source nests it inside project rules."
+      ]
+    }
+  },
+  "decisions_prises_en_ton_nom": [
+    "Personal sharing is opt-in via PROJECT-RULES and the managed Portly and RTK sections. Legacy customizations outside managed blocks stay in place.",
+    "The legacy global installer is in scope. User dotfile symlinks are preserved."
+  ]
+}

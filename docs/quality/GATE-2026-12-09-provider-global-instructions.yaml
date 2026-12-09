@@ -1,0 +1,10 @@
+schema_version: 2
+verdict: "PASS"
+level: 2
+base_sha: "0de61600b36cdca3ad5d1c46fb5791aa13b78a83"
+head_sha: "0cc0e100592c7e235cc882e3e1189b66d7560d53"
+code_diff_hash: "ffe7c7f1651b722927fd73f48eec578f26dba7e52d2a7cbc4ed0c9c9dab2cb91"
+code_diff_exclusions: ["CHANGELOG.md"]
+proof_payload: "docs/quality/proofs/2026-12-09-provider-global-instructions.json"
+proof_payload_hash: "0b702b8b3a516bfa4ae8b3c1fe13625d97351232cafa1aa05dd3194b31b52c79"
+integrity_sha256: "ece2d8e6353670583c15018f502c55b385946046ac0c922a40e8601c7bc2b016"
