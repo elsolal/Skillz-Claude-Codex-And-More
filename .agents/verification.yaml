@@ -2,7 +2,7 @@
 fingerprint_schema_version: 2
 generated_by: "project-probe/2.1.0"
 stack: "mixed"
-config_fingerprint: "3c092231cbc8009fffb26e5b1edf639c836ed6ed43ddca58e341e86c3cb0353a"
+config_fingerprint: "325edb797711e82de81c426ad28dabb715ec2529a7a0cf3cf45f78d973a91925"
 fingerprint_sources:
   - ".agents/AGENTS.md"
   - ".agents/README.md"
@@ -566,6 +566,7 @@ fingerprint_sources:
   - "scripts/cleanup-removed-owned-artifacts.sh"
   - "scripts/create-project-memory-pointer.sh"
   - "scripts/gate_verify.py"
+  - "scripts/global_instructions.py"
   - "scripts/lint-shell.sh"
   - "scripts/project_probe.py"
   - "scripts/run-python310.sh"
@@ -593,6 +594,7 @@ fingerprint_sources:
   - "tests/test_core_workflow_migration.py"
   - "tests/test_distribution_baseline.py"
   - "tests/test_gate_verify.py"
+  - "tests/test_global_instructions.py"
   - "tests/test_golden_distribution.py"
   - "tests/test_install_lifecycle_certification.py"
   - "tests/test_manifest_installer.py"

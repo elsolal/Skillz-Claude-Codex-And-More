@@ -729,6 +729,11 @@ install_memory_cli() {
     fi
 }
 
+write_global_instructions() {
+    bash "$SOURCE_DIR/../scripts/run-python310.sh" "$SOURCE_DIR/../scripts/global_instructions.py" \
+        "$1" "$2" "$SOURCE_DIR/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+}
+
 # Uninstall Claude globally — reads ~/.claude/.skillz-manifest and removes
 # ONLY the skills/commands/binaries listed there. User-added items are preserved.
 # Never touches CLAUDE.md, settings.json, mcp.json, knowledge/, templates/.
@@ -1307,36 +1312,7 @@ if [ "$GLOBAL_MODE" = true ]; then
     # Write fresh manifest — always after successful rsync
     write_skillz_manifest "$MANIFEST_FILE" "$SOURCE_DIR"
 
-    # Merge CLAUDE.md: preserve user content, update D-EPCT+R section
-    echo -e "${CYAN}🔄 Merging CLAUDE.md...${NC}"
-    if [ -f ~/.claude/CLAUDE.md ] && [ -f "$SOURCE_DIR/CLAUDE.md" ]; then
-        # Extract the D-EPCT section from the new source
-        NEW_DEPCT=$(sed -n '/<!-- D-EPCT-START -->/,/<!-- D-EPCT-END -->/p' "$SOURCE_DIR/CLAUDE.md")
-
-        if grep -q "<!-- D-EPCT-START -->" ~/.claude/CLAUDE.md 2>/dev/null; then
-            # User already has D-EPCT markers → replace that section
-            TEMP_MERGE=$(mktemp)
-            awk '
-                /<!-- D-EPCT-START -->/ { skip=1; next }
-                /<!-- D-EPCT-END -->/ { skip=0; next }
-                !skip { print }
-            ' ~/.claude/CLAUDE.md > "$TEMP_MERGE"
-            # Append the new D-EPCT section
-            echo "" >> "$TEMP_MERGE"
-            echo "$NEW_DEPCT" >> "$TEMP_MERGE"
-            mv "$TEMP_MERGE" ~/.claude/CLAUDE.md
-            echo -e "   ${CYAN}🔄 D-EPCT+R section updated (your content preserved)${NC}"
-        else
-            # No D-EPCT markers → append at the end
-            echo "" >> ~/.claude/CLAUDE.md
-            echo "$NEW_DEPCT" >> ~/.claude/CLAUDE.md
-            echo -e "   ${GREEN}✅ D-EPCT+R section added to your CLAUDE.md${NC}"
-        fi
-    elif [ -f "$SOURCE_DIR/CLAUDE.md" ]; then
-        # No existing CLAUDE.md → copy as-is
-        cp "$SOURCE_DIR/CLAUDE.md" ~/.claude/CLAUDE.md
-        echo -e "   ${GREEN}✅ CLAUDE.md created${NC}"
-    fi
+    write_global_instructions claude "$HOME/.claude/CLAUDE.md"
 
     echo -e "${CYAN}🔌 Ensuring qmd MCP for Claude Code...${NC}"
     ensure_claude_qmd_mcp "$HOME/.claude/mcp.json"
@@ -1501,21 +1477,8 @@ if [ "$GLOBAL_MODE" = true ]; then
         echo -e "${YELLOW}ℹ️  No .codex/prompts/ in source — skipping Codex prompts${NC}"
     fi
 
-    # 4. Generate ~/.codex/AGENTS.md from ~/.claude/CLAUDE.md (replace H1, add header)
-    if [ -f ~/.claude/CLAUDE.md ]; then
-        echo -e "${CYAN}📝 Generating ~/.codex/AGENTS.md from ~/.claude/CLAUDE.md...${NC}"
-        TEMP_AGENTS=$(mktemp)
-        {
-            echo "# Agent Instructions"
-            echo ""
-            echo "<!-- Auto-generated from ~/.claude/CLAUDE.md by Skillz-Claude installer. -->"
-            echo "<!-- Edit ~/.claude/CLAUDE.md and re-run \`./install.sh update codex\` to update. -->"
-            echo ""
-            tail -n +2 ~/.claude/CLAUDE.md
-        } > "$TEMP_AGENTS"
-        mv "$TEMP_AGENTS" ~/.codex/AGENTS.md
-        echo -e "   ${GREEN}✅ ~/.codex/AGENTS.md${NC}"
-    fi
+    # 4. Merge portable instructions into the Codex profile.
+    write_global_instructions codex "$HOME/.codex/AGENTS.md"
 
     echo -e "${CYAN}🔌 Ensuring qmd MCP for Codex...${NC}"
     ensure_codex_qmd_mcp "$HOME/.codex/config.toml"
@@ -1559,7 +1522,7 @@ if [ "$GLOBAL_MODE" = true ]; then
     if global_target_enabled gemini; then
         echo -e "${BLUE}╔═══════════════════════════════════════════════════════════════════════╗"
         echo -e "║         Mirroring into ~/.gemini/ (Gemini CLI compatibility)          ║"
-        echo -e "║   Skills, commands, and GEMINI.md generated from ~/.claude            ║"
+        echo -e "║   Skills, commands, and GEMINI.md with portable rules                 ║"
         echo -e "╚═══════════════════════════════════════════════════════════════════════╝${NC}"
         echo ""
 
@@ -1602,18 +1565,7 @@ if [ "$GLOBAL_MODE" = true ]; then
             done
         fi
 
-        if [ -f ~/.claude/CLAUDE.md ]; then
-            TEMP_GEMINI=$(mktemp)
-            {
-                echo "# Gemini Instructions"
-                echo ""
-                echo "<!-- Auto-generated from ~/.claude/CLAUDE.md by Skillz-Claude installer. -->"
-                echo "<!-- Edit ~/.claude/CLAUDE.md and re-run \`./install.sh update gemini\` to update. -->"
-                echo ""
-                tail -n +2 ~/.claude/CLAUDE.md
-            } > "$TEMP_GEMINI"
-            mv "$TEMP_GEMINI" ~/.gemini/GEMINI.md
-        fi
+        write_global_instructions gemini "$HOME/.gemini/GEMINI.md"
 
         echo -e "   ${GREEN}✅ Skills linked:       $gemini_skill_count${NC}"
         echo -e "   ${GREEN}✅ Gemini commands:     $gemini_command_count${NC}"
@@ -1631,7 +1583,7 @@ if [ "$GLOBAL_MODE" = true ]; then
         OPENCODE_HOME="$HOME/.config/opencode"
         echo -e "${BLUE}╔═══════════════════════════════════════════════════════════════════════╗"
         echo -e "║       Mirroring into ~/.config/opencode/ (OpenCode compatibility)     ║"
-        echo -e "║   Skills, commands, and AGENTS.md generated from ~/.claude            ║"
+        echo -e "║   Skills, commands, and AGENTS.md with portable rules                 ║"
         echo -e "╚═══════════════════════════════════════════════════════════════════════╝${NC}"
         echo ""
 
@@ -1674,18 +1626,7 @@ if [ "$GLOBAL_MODE" = true ]; then
             done
         fi
 
-        if [ -f ~/.claude/CLAUDE.md ]; then
-            TEMP_OPENCODE=$(mktemp)
-            {
-                echo "# Agent Instructions"
-                echo ""
-                echo "<!-- Auto-generated from ~/.claude/CLAUDE.md by Skillz-Claude installer. -->"
-                echo "<!-- Edit ~/.claude/CLAUDE.md and re-run \`./install.sh update opencode\` to update. -->"
-                echo ""
-                tail -n +2 ~/.claude/CLAUDE.md
-            } > "$TEMP_OPENCODE"
-            mv "$TEMP_OPENCODE" "$OPENCODE_HOME/AGENTS.md"
-        fi
+        write_global_instructions opencode "$OPENCODE_HOME/AGENTS.md"
 
         echo -e "${CYAN}🔌 Ensuring qmd MCP for OpenCode...${NC}"
         ensure_opencode_qmd_mcp "$OPENCODE_HOME/opencode.json"
@@ -1734,18 +1675,7 @@ if [ "$GLOBAL_MODE" = true ]; then
             ln -sfn "$HOME/.claude/knowledge" "$HOME/.agents/knowledge/skillz"
         fi
 
-        if [ -f ~/.claude/CLAUDE.md ]; then
-            TEMP_AGENTS_GLOBAL=$(mktemp)
-            {
-                echo "# Agent Instructions"
-                echo ""
-                echo "<!-- Auto-generated from ~/.claude/CLAUDE.md by Skillz-Claude installer. -->"
-                echo "<!-- Edit ~/.claude/CLAUDE.md and re-run \`./install.sh update agents\` to update. -->"
-                echo ""
-                tail -n +2 ~/.claude/CLAUDE.md
-            } > "$TEMP_AGENTS_GLOBAL"
-            mv "$TEMP_AGENTS_GLOBAL" ~/.agents/AGENTS.md
-        fi
+        write_global_instructions agents "$HOME/.agents/AGENTS.md"
 
         echo -e "   ${GREEN}✅ Skills linked:       $agents_skill_count${NC}"
         echo -e "   ${GREEN}✅ AGENTS.md generated${NC}"

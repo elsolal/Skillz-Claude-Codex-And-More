@@ -144,6 +144,23 @@ test_install_update_and_uninstall() {
 
     run_installer "$home" "$test_path" "$log" install all
 
+    local instructions
+    for instructions in .codex/AGENTS.md .gemini/GEMINI.md .config/opencode/AGENTS.md .agents/AGENTS.md; do
+        assert_not_contains "$home/$instructions" "TaskCreate"
+        assert_not_contains "$home/$instructions" "subagent Explore"
+        assert_contains "$home/$instructions" "Valider le plan"
+        assert_contains "$home/$instructions" "gate file PASS"
+        printf '%s\n' "Personal rule for $instructions" >> "$home/$instructions"
+    done
+    assert_contains "$home/.claude/CLAUDE.md" "TaskCreate"
+    cat >> "$home/.claude/CLAUDE.md" <<'RULES'
+
+<!-- portly:managed-rule:start -->
+Always use Portly for development servers.
+<!-- portly:managed-rule:end -->
+Private Claude-only note.
+RULES
+
     assert_managed_link "$home/.local/bin/skillz-memory" "$expected_target"
     assert_managed_link "$home/.local/bin/memory" "$expected_target"
     [ -L "$home/.codex/skills/llm-wiki" ] || fail "Codex provider mirror was not installed"
@@ -184,7 +201,18 @@ assert payload["data"]["stores"]["project"]["collection"] == "elsolal-wiki"
 '
 
     run_installer "$home" "$test_path" "$log" update all
+    for instructions in .claude/CLAUDE.md .codex/AGENTS.md .gemini/GEMINI.md .config/opencode/AGENTS.md .agents/AGENTS.md; do
+        cp "$home/$instructions" "$home/$instructions.first"
+    done
     run_installer "$home" "$test_path" "$log" update all
+    for instructions in .codex/AGENTS.md .gemini/GEMINI.md .config/opencode/AGENTS.md .agents/AGENTS.md; do
+        cmp "$home/$instructions.first" "$home/$instructions" || fail "Update drift: $instructions"
+        assert_contains "$home/$instructions" "Personal rule for $instructions"
+        assert_contains "$home/$instructions" "Always use Portly"
+        assert_not_contains "$home/$instructions" "Private Claude-only note."
+        assert_not_contains "$home/$instructions" "TaskCreate"
+    done
+    cmp "$home/.claude/CLAUDE.md.first" "$home/.claude/CLAUDE.md" || fail "Claude update drift"
     assert_managed_link "$home/.local/bin/skillz-memory" "$expected_target"
     assert_managed_link "$home/.local/bin/memory" "$expected_target"
     assert_installed_task_first_contract "$home"

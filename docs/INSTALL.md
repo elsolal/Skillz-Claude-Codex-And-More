@@ -96,6 +96,14 @@ ce manifeste sont nettoyés par le même contrôle d'empreinte.
 
 </details>
 
+### Instructions globales et règles personnelles
+
+Claude Code reçoit le workflow complet. Codex, Gemini, OpenCode et les agents génériques reçoivent les règles communes de développement (plan, tests et livraison) dans un bloc délimité par `SKILLZ-PROFILE-START` et `SKILLZ-PROFILE-END`. Les skills détaillent chaque workflow à la demande.
+
+Pour partager une règle personnelle, placez-la dans la section `PROJECT-RULES` de `~/.claude/CLAUDE.md`. Les sections Portly et RTK délimitées par leurs propres marqueurs sont également partagées. Pour ajouter une règle propre à un agent, écrivez-la dans son fichier d’instructions, en dehors du bloc Skillz. Une section personnelle du même nom dans ce fichier a priorité.
+
+Lors de la première mise à jour d’un ancien fichier généré, l’installateur garde l’original à côté, avec le suffixe `.pre-skillz-profile`. Les annotations en dehors de l’ancien workflow restent actives. Une ancienne section partagée dont le contenu diffère est signalée et conservée comme règle locale. Pour reprendre la synchronisation, retirez cette section locale puis relancez la mise à jour. Les fichiers d’instructions gérés par lien symbolique restent sous le contrôle du gestionnaire de dotfiles.
+
 ### CLI mémoire portable
 
 L'installation globale de Claude installe aussi la commande mémoire :
