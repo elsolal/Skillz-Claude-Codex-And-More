@@ -15,13 +15,14 @@ D-EPCT+R v6 workflow (Probe → Explore → Plan → Red → Implement → Gate 
 - `.claude-plugin/plugin.json` → manifest Claude Code plugin
 - `.gemini/gemini-extension.json` + `.gemini/GEMINI.md` → extension Gemini CLI native
 - `AGENTS.md` → ce fichier (OpenCode + fallback générique)
-- `.claude/` → source de vérité + installation standalone via `install.sh`
+- `.claude/` → miroir de compatibilité v6 et distribution historique via `install.sh`
+- `core/catalog.yaml` → registre des artefacts migrés, dont les sources se trouvent sous `core/`
 
 ## Règles projet
 
-1. **Lire `.claude/CLAUDE.md`** pour le workflow complet (D-EPCT+R et conventions).
+1. Suivre le skill du workflow choisi et ses instructions pour le runtime utilisé. Les conventions D-EPCT+R figurent dans `.claude/CLAUDE.md`.
 2. **Avant d'utiliser un skill**, ouvrir son `SKILL.md` et suivre ce fichier exactement.
-3. **Traiter `.claude/` comme source de vérité unique.** Ne pas dupliquer la logique des skills.
+3. **Modifier les skills et commandes migrés sous `core/`.** Consulter `core/README.md` pour la maintenance du catalogue et des miroirs.
 4. **Spec convention** : toute feature de niveau 4 doit avoir une spec dans `docs/planning/specs/YYYY-MM-DD-<slug>-design.md` avec frontmatter `status: approved, approved_by: human` avant d'être codée.
 
 ## Commandes clés

@@ -146,16 +146,19 @@ L'orchestrateur principal garde tout le contexte. La rigueur s'adapte au niveau 
 
 ---
 
-## Règles non-négociables
+<!-- SKILLZ-COMMON-START -->
+## Règles de développement
+
+- Choisir le skill du workflow selon la tâche : `dev-workflow`, `discovery-workflow` ou `ship-workflow`.
+- Si le projet utilise `.agents/memory.yaml`, consulter sa mémoire avec `memory context` pour la tâche en cours.
 
 ### Toujours
 
-- Explorer le codebase AVANT de planifier (subagent Explore)
+- Explorer le codebase AVANT de planifier
 - Planifier AVANT de coder (sauf fix trivial) — l'orchestrateur principal planifie directement
 - Valider le plan avec l'utilisateur en mode manuel
-- Utiliser TaskCreate si 2+ étapes d'implémentation
 - Lint + types OK à chaque étape de code
-- Boucle quality-gate jusqu'à verdict (gate file PASS/CONCERNS/FAIL) avant de proposer /ship
+- Boucle quality-gate jusqu'à verdict (gate file PASS/CONCERNS/FAIL) avant de proposer la livraison
 
 ### Jamais
 
@@ -205,4 +208,12 @@ fix/[issue-number]-description-courte
 - **KISS / DRY / YAGNI** — simplicité, pas d'over-engineering
 - **Tests** : risk-based, P0-P3, déterministes, ATDD quand possible
 - **Préférer la simplicité** à la complexité
+
+<!-- SKILLZ-COMMON-END -->
+
+### Dans Claude Code
+
+- Déléguer l’exploration du codebase au subagent Explore.
+- Utiliser TaskCreate si 2+ étapes d'implémentation.
+
 <!-- D-EPCT-END -->
